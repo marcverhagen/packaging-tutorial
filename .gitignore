@@ -2,7 +2,9 @@
 *pyc
 __pycache__
 .DS_Store
-part1-basics/example/dist
-part1-basics/example/eat_example_marcverhagen.egg-info
+part1-basics/code/dist
+part1-basics/code/eat_example_marcverhagen.egg-info
+part2-bells-and-whistles/code/dist
+part2-bells-and-whistles/code/src/eat_example_marcverhagen.egg-info
 venv
 backup.sh
