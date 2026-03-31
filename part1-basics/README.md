@@ -18,7 +18,7 @@ To set up for this tutorial you should do the following:
 ```bash
 $ python3 -m venv /env/build
 $ source /env/build/bin/activate
-(packaging) $
+(build) $
 ```
 
 If you do not want to use `/env/build` you may save your environment anywhere you want. Note how activating the environment changes your prompt. In all command line examples we include that prompt if you need to be in the environment.
@@ -29,13 +29,13 @@ Sections:
    Quick description of the minimal code we are going to package.
 
 2. **Using your package elsewhere − simplistic approach**.
-   How this was often done as recently as a few decades ago. Useful if you want to get some 
-   insight in how Python imports packages. Skip this if you want to go straight to building
-   a package.
+   How this was often done as recently as the early 2000s. Useful if you want to 
+   get some insight in how Python imports packages. Skip this if you want to go 
+   straight to building a package.
 
 3. **Building a pip-installable package**.
-   The crux of the matter. Creating a package that you can install with pip and optionally 
-   publishing it to PyPI.
+   The crux of the matter. Creating a package that you can install with pip and 
+   optionally publishing it to PyPI.
 
 
 ## 1. The package
@@ -94,7 +94,6 @@ Now you can use anything in `/code/lunch` from Python when you start Python from
 ```bash
 $ cd /code/dinner
 $ python
-
 ```
 
 ```python
@@ -134,6 +133,7 @@ $ source /env/build/bin/activate
 >>> eat.this()
 Eat paella
 ```
+
 
 ### 2.3. Distributing the package
 
@@ -280,9 +280,9 @@ Now you can access the code from anywhere as long as you start Python from the s
 Eat paella
 ```
 
-Note how the distributed package is named `eat-example-marcverhagen`, but that the actual Python package that you import is named `eat`. The former is defined in the configuration file while the latter is defined by what Python packages are found in the top-level directory.
+Note how the distributed package is named `eat-example-marcverhagen`, but that the actual Python package that you import is named `eat`. The former is defined in the configuration file while the latter is defined by what Python packages are found in the top-level directory. While the name of the distributed package is constrained by availability of names in PyPI, the name of the package(s) in your distribution is not. However, it is a good idea to make sure that the names you use do not clash with widely used packages.
 
-> It is a good idea to not use names of popular packages. Pip has the nasty habit of overwriting files that were put there by other installs without warnings. For example, I tried renaming the `eat` directory into `zeep` and then build the package and install it in another environment that already had zeep in it. This replaced the init file from the zeep installation with the one in my eat package. I may be missing something here but that is just not right. This [issue](https://github.com/pypa/pip/issues/4625) seems relevant, it includes the statement "the name clash pretty much is the fault of the package authors ^^ pip cant help bad packagers and pypi is not curated". I cannot get myself to agree with that, any install that overwrite existing packages should at least give a warning.
+> Pip has the nasty habit of overwriting files that were put there by other installs without warnings. For example, I tried renaming the `eat` directory into `zeep` and then build the package and install it in another environment that already had zeep in it. This replaced the init file from the zeep installation with the one in my eat package. I may be missing something here but that is just not right. This [issue](https://github.com/pypa/pip/issues/4625) seems relevant, it includes the statement "the name clash pretty much is the fault of the package authors ^^ pip cant help bad packagers and pypi is not curated". I cannot get myself to agree with that, any install that overwrites existing packages should at least give a warning.
 
 Anyway, you can now make these archives available to the world and anyone can then do their own local pip install.
 
@@ -331,39 +331,23 @@ When you look into your environment you will once again see the following two di
 .env/lib/python3.13/site-packages/eat_example_marcverhagen-0.1.0.dist-info/
 ```
 
-You can now check whether you are satisfied with the workings of your package and check whether you are satisfied with the page at [https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/](https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/). If so, you can upload your package to PyPI in pretty much the same way as for the test platform.
+You can now check whether you are satisfied with the workings of your package and check whether you are satisfied with the page at [https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/](https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/).
 
-> Note: the rest of this section is not yet upated for the new version upload
+If so, you can choose to upload your package to PyPI in pretty much the same way as for the test platform.
 
 ```bash
-(packaging) $> twine upload --repository pypi dist/*
-Uploading distributions to https://upload.pypi.org/legacy/
-Enter your username: marcverhagen
-Enter your password: 
-Uploading eat_example_marcverhagen-0.0.1-py3-none-any.whl
-100%|████████████████████████████████████████████| 3.93k/3.93k [00:01<00:00, 2.41kB/s]
-Uploading eat-example-marcverhagen-0.0.1.tar.gz
-100%|████████████████████████████████████████████| 3.63k/3.63k [00:00<00:00, 4.56kB/s]
-
-View at:
-https://pypi.org/project/eat-example-marcverhagen/0.0.1/
+(build) $ twine upload --repository pypi dist/*
 ```
 
-Here is a fragment of the page advertized immediately above.
-
-<img src="images/pypi.png" alt="test.pypi" width="500"  />
-
-You can have multiple versions up there which you can see via the "Release history" link.
-
-And now you can do an install without the `-i` option.
+And after that you can do an install without the `-i` option.
 
 ```bash
 $ pip install eat-example-marcverhagen
-Requirement already satisfied: eat-example-marcverhagen in /Applications/ADDED/venv/packaging/lib/python3.8/site-packages (0.0.1)
 ```
 
-Since the package was already installed nothing happens.
+Note that as of March 2026 I have not yet done the upload of the package created in these notes, but you can see an older upload at [https://pypi.org/project/eat-example-marcverhagen/](https://pypi.org/project/eat-example-marcverhagen/)
 
-All the above steps can be schematized as follows.
+
+### 3.4. A diagram of the steps in section 3
 
 <img src="images/packaging.png" alt="packaging" width="900px"  />
