@@ -1,6 +1,6 @@
 # Python Packaging Tutorial - Basics
 
-Last updated, March 2026.
+Last updated, August 2026.
 
 This tutorial takes you through the steps of making your code more widely available and focuses on the overal process of packaging and distributing Python code. We start with a very basic python package that has no dependencies on third party packages. And we then first look at how you yourself can use a particular piece of code anywhere on your machine and not just in the same directory as where your code was initially created. This simple process is at the core of more sophisticated approaches like pip install.
 
@@ -10,18 +10,19 @@ From there the tutorial takes you through several steps to make your code easier
 
 To follow along with the examples you need a recent Python version (3.10 or higher will do). The examples further assume that we work with two fresh Python environments (to read up on virtual environments see this [official tutorial](https://docs.python.org/3/tutorial/venv.html)):
 
-- An environment that we use for the act of building the package. This environment lives in `/env/build`. 
-- An new empty environment that we use to test whether installation of the package works.
+- An environment that we work in, this environment lives in `/venv/working`. 
+- An environment that we use for the act of building the package, living in `/venv/building`.
+- An new empty environment that we use to test whether installation of the package works, living in `/venv/testing`.
 
-To set up for this tutorial you should do the following:
+To set up for this tutorial you should build those environments and load the one that you want to use, for example:
 
 ```bash
-$ python3 -m venv /env/build
-$ source /env/build/bin/activate
-(build) $
+$ python3 -m venv /venv/working
+$ source /venv/working/bin/activate
+(working) $
 ```
 
-If you do not want to use `/env/build` you may save your environment anywhere you want. Note how activating the environment changes your prompt. In all command line examples we include that prompt if you need to be in the environment.
+In the likely case that you do not want to use folders like `/venv/working` you may save your environments anywhere you want. Note how activating the environment changes your prompt. In all command line examples below we include that prompt if you really need to be in the environment.
 
 Sections:
 
@@ -44,7 +45,7 @@ Your first step is to make sure your code is an actual package. A Python package
 
 > It is possible to distribute a single module without creating a package, but when your code is sufficiently complex it is hard to support smooth distribution without creating a package. 
 
-We name the package *eat* and it is structured as follows.
+We name the package *eat* and structure it as follows.
 
 ```
 .
@@ -83,7 +84,7 @@ A big improvement over just copying your code is to tell Python where to find th
 $ export PYTHONPATH=/code/lunch
 ```
 
-This assumes you are in a shell that has the `export` command. For other shells this may look a bit different. If PYTHONPATH was already set (check this with `echo $PYTHONPATH`) you can use the following.
+This assumes you are in a shell that has the `export` command. For some shells this may look a bit different. If PYTHONPATH was already set (check this with `echo $PYTHONPATH`) you can use the following.
 
 ```bash
 $ export PYTHONPATH="${PYTHONPATH}:/code/lunch"
@@ -113,26 +114,34 @@ Another option is to put a copy of your code at a standard location that is alre
 
 > Manually installing packages is in general not the best way to install packages and you should really use pip install, we only do this here to show the basics behind installing packages.
 
-Within your virtual environment there is a directory `lib/python3.10/site-packages` and that directory is the standard space for Python packages. Just after creating the virtual environment the only two packages installed there are `pip` and `setuptools`.  We assumed that our `eat` package lives in `/code/lunch` and we can install the package as follows.
+Let's stay in our dinner directory or return to it and open our working environment:
 
 ```bash
-$ cp -r /code/lunch/eat /env/packaging/lib/python3.7/site-packages
+$ cd /code/dinner
+$ source /venv/working/bin/activate
+(working) $
 ```
 
-And now you can access the food packages from anywhere, as long as you use your virtual environment.
+We have installed nothing in this environment because the *eat* package that we are working with has no dependencies.
+
+Within the virtual environment in `/venv/working` there is a directory `lib/python3.10/site-packages` and that directory is the standard space for Python packages. Just after creating the virtual environment the only two packages installed there are `pip` and `setuptools`.  Since we assumed that our `eat` package lives in `/code/lunch` we can install the package as follows.
 
 ```bash
-$ mkdir new-directory
-$ cd new-directory
-$ source /env/build/bin/activate
-(build) $ python
+$ cp -r /code/lunch/eat /venv/working/lib/python3.10/site-packages
 ```
 
+And now you can use the `eat` package as long as you have loaded the working virutal environment:
+
+```bash
+(working) $ python
+```
 ```python
 >>> import eat
 >>> eat.this()
 Eat paella
 ```
+
+You can do this from any directory as long as you load the virtual environment in `/venv/working`. And you can also do this for your system installation of Python, bypassing virtual environments, however, you would need to figure out where the packages of your system's Python are installed.
 
 
 ### 2.3. Distributing the package
@@ -144,14 +153,14 @@ We will now look at a more sophisticated way to build a package, one where you c
 
 ## 3. Building a pip-installable package
 
-There are drawbacks to the approach above. There is no accounting of anything and you will have to manually keep track of where your packages are and what version you are using. And the standard pip package manager will not know that your package is in the `site-packages` folder. Installing with pip takes care of the missing bookkeeping.
+There are big drawbacks to the approach above. There is no accounting of anything and you will have to manually keep track of where your packages are and what version you are using. In addition, the standard pip package manager will not know that your package is in the `site-packages` folder. Installing with pip takes care of the missing bookkeeping.
 
 Much of this section is based on existing tutorials, including the official [packaging tutorial](https://packaging.python.org/en/latest/tutorials/packaging-projects/) from PyPA, the [Python Packaging Authority](https://www.pypa.io/en/latest/), a working group that maintains many of the projects related to Python packaging. PyPI at [https://pypi.org/](https://pypi.org/) is the default Package Index for the Python community.
 
 To be able to build and upload a pip-installable package you need to install the `build` and `twine` packages in your build environment, which we decided would be called `packaging`.
 
 ```bash
-(build) $ pip install --upgrade build twine
+(building) $ pip install --upgrade build twine
 ```
 
 The latter is for uploading to PyPI.
@@ -159,7 +168,7 @@ The latter is for uploading to PyPI.
 
 ### 3.1. Configuration
 
-In order to create a distributable package we need to add a configuration file, which we add at the same level as where the eat package lives:
+In order to create a distributable package we need to add a configuration file, which we add to the directory where the eat package lives:
 
 ```
 .
@@ -176,9 +185,7 @@ name = "eat"
 version = "0.1.0"
 ```
 
-> In a previous version of this tutorial there was a second configuration file named `setup.cfg` and together those files actually needed to have more information than the one file we show here. You can see the old notes at [https://github.com/marcverhagen/packaging-tutorial/tree/v1.0](https://github.com/marcverhagen/packaging-tutorial/tree/v1.0).
-
-At this point we can already succesfully use `python -m build` to build your distribution using a default build module (setuptools), and you can take the created distribution and install it with pip.
+At this point we can already succesfully use `python -m build` to build your distribution using the default build module (setuptools), and you can take the created distribution and install it with pip.
 
 But let's first add a few things and make a few changes that will come in handy later. Here are some additions to the project metadata:
 
@@ -200,7 +207,7 @@ First note the name for the package. If you want to get this package to PyPI the
 Now we can run the build process and build a distribution. Run this from the `part1-basics/code` directory, which also includes the *eat* package.
 
 ```bash
-(build) $ python -m build
+(building) $ python -m build
 ```
 
 This uses the default build tool (the setuptools module), prints a lot of notes to the terminal and adds distribution files and meta data files to the current directory. At the end of the build process the directory tree is as follows.
@@ -221,18 +228,14 @@ This uses the default build tool (the setuptools module), prints a lot of notes 
 └── pyproject.toml
 ```
 
-Depending on the Python version and the version of the build code there may be a `build` directory, if there is, it is safe to delete it. Also depending on code versions, during this process you may see a few warnings, including the following.
+Depending on the Python version and the version of the build code there may be a `build` directory, if there is, it is safe to delete it. Also depending on code versions, during this process you may see a few warnings like the following.
 
 ```
 warning: check: missing required meta-data: url
 warning: check: missing meta-data: either (author and author_email) or (maintainer and maintainer_email) must be supplied
 ```
 
-None of these break the build so it is fine to ignore them, but in a later section we will add some other files and metadata, which will take care of these warnings.
-
-> We used Python 3.13, where the `python -m build` command did not generate a build directory, nor did it print any warnings.
-
-After the build you have two archives in `dist` which both contain the actual code and some metadata. You can use either of them to install the package with pip.
+None of these break the build so it is fine to ignore them, but in a later section we will add some other files and metadata, which will take care of these warnings. After the build you have two archives in `dist` which both contain the actual code and some metadata. You can use either of them to install the package with pip.
 
 
 ### Installation
@@ -240,27 +243,22 @@ After the build you have two archives in `dist` which both contain the actual co
 Let's test this locally in a new directory and a new clean environment:
 
 ```bash
-(build) $ mkdir test
-(build) $ cd test
-(build) $ python -m venv .env
-(build) $ source .env/bin/activate
-(.env) $ 
+$ mkdir test
+$ cd test
+$ source /venv//testing/bin/activate
+(testing) $ 
 ```
 
-Note how after we activate the new environment the prompt changes and indicates that we are not in the build environment anymore.
-
-We now use one of the distribution archives to install
-
+We now use one of the distribution archives to install the package:
 
 ```bash
-(.env) $ pip install ../dist/eat_example_marcverhagen-0.1.0.tar.gz
+(testing) $ pip install ../dist/eat_example_marcverhagen-0.1.0.tar.gz
 ```
-
 ```bash
-(.env) $ pip install ../dist/eat_example_marcverhagen-0.1.0-py3-none-any.whl
+(testing) $ pip install ../dist/eat_example_marcverhagen-0.1.0-py3-none-any.whl
 ```
 
-This second one uses a Python wheel file, which generally makes for a much faster installation. In both cases, after installation you have two new directories in your virtual environment directory tree.
+The second one uses a Python wheel file, which generally makes for a much faster installation. In both cases, after installation you have two new directories in your virtual environment directory tree.
 
 ```
 .env/lib/python3.13/site-packages/eat/
@@ -272,7 +270,7 @@ The first is the package, which for this simple example will just have the `__in
 Now you can access the code from anywhere as long as you start Python from the same environment as you did the pip-install in.
 
 ```bash
-(.env) $ python
+(testing) $ python
 ```
 ```python
 >>> import eat
@@ -291,10 +289,10 @@ Anyway, you can now make these archives available to the world and anyone can th
 
 For maximum usability and comfort to users you may consider putting your code on [pypi.org/](https://pypi.org/), which makes installation of your code a one-command affair. Putting stuff on PyPI is somewhat tricky, luckily there is also a test platform at [https://test.pypi.org/](https://test.pypi.org/) which allows you to test your package before you make it available for real. It is easy to get an account and password for both these sites, but it is suggested that you also get an API token to authenticate. For the test platform you get a token at [https://test.pypi.org/manage/account/](https://test.pypi.org/manage/account/), see [https://test.pypi.org/help/#apitoken](https://test.pypi.org/help/#apitoken) for help. For the main PyPI you start at [https://pypi.org/manage/account/](https://pypi.org/manage/account/)
 
-Once you have an account you can use `twine` to upload your package.
+Once you have an account you can use `twine` to upload your package from your building environment.
 
 ```
-(build) $ twine upload --repository testpypi dist/*
+(building) $ twine upload --repository testpypi dist/*
 Uploading distributions to https://test.pypi.org/legacy/
 WARNING  This environment is not supported for trusted publishing
 Enter your API token:
@@ -310,7 +308,7 @@ https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/
 Here we used the actual token to log in. After this the package is indeed viewable at the above [URL](https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/), which prominently lists a command that anyone can use to install your package.
 
 ```bash
-$ pip install -i https://test.pypi.org/simple/eat-example-marcverhagen
+(testing) $ pip install -i https://test.pypi.org/simple/ eat-example-marcverhagen
 ```
 
 The `-i` option makes sure pip does not search the default location on  [pypi.org](https://pypi.org/). When you run the command above you will get something like this. 
@@ -327,8 +325,8 @@ Successfully installed eat-example-marcverhagen-0.1.0
 When you look into your environment you will once again see the following two directories added to the site packages.
 
 ```
-.env/lib/python3.13/site-packages/eat/
-.env/lib/python3.13/site-packages/eat_example_marcverhagen-0.1.0.dist-info/
+/venv/testing/lib/python3.13/site-packages/eat/
+/venv/testing/lib/python3.13/site-packages/eat_example_marcverhagen-0.1.0.dist-info/
 ```
 
 You can now check whether you are satisfied with the workings of your package and check whether you are satisfied with the page at [https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/](https://test.pypi.org/project/eat-example-marcverhagen/0.1.0/).
@@ -336,18 +334,20 @@ You can now check whether you are satisfied with the workings of your package an
 If so, you can choose to upload your package to PyPI in pretty much the same way as for the test platform.
 
 ```bash
-(build) $ twine upload --repository pypi dist/*
+(building) $ twine upload --repository pypi dist/*
 ```
 
 And after that you can do an install without the `-i` option.
 
 ```bash
-$ pip install eat-example-marcverhagen
+(testing) $ pip install eat-example-marcverhagen
 ```
 
-Note that as of March 2026 I have not yet done the upload of the package created in these notes, but you can see an older upload at [https://pypi.org/project/eat-example-marcverhagen/](https://pypi.org/project/eat-example-marcverhagen/)
+View the package on PyPI at [https://pypi.org/project/eat-example-marcverhagen/0.1.0/](https://pypi.org/project/eat-example-marcverhagen/0.1.0/).
 
 
-### 3.4. A diagram of the steps in section 3
+### 3.4. Overview
+
+Here is a diagram with an overview of all the steps. 
 
 <img src="images/packaging.png" alt="packaging" width="900px"  />
